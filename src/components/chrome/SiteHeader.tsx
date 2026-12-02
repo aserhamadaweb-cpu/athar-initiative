@@ -11,6 +11,7 @@ const links = [
   { href: "/", key: "home" },
   { href: "/volunteer", key: "volunteer" },
   { href: "/teams", key: "teams" },
+  { href: "/leaders", key: "leaders" },
   { href: "/updates", key: "updates" },
   { href: "/game", key: "game" },
   { href: "/admin", key: "admin" },

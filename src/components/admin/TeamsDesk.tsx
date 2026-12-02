@@ -282,19 +282,27 @@ export function TeamsDesk({ teams, error }: { teams: OrgTeam[]; error?: boolean 
               <QuietForm
                 key={`${team.id}-${freshMember}`}
                 action={saveOrgMember}
-                className="panel grid gap-3 p-4 sm:p-5 md:grid-cols-[1fr_1fr_auto] md:items-end"
+                className="panel grid gap-3 p-4 sm:p-5 md:grid-cols-2 md:items-end"
                 onDone={() => setFreshMember((value) => value + 1)}
               >
-                <p className="font-extrabold md:col-span-3">{t("addMemberHere")}</p>
+                <p className="font-extrabold md:col-span-2">{t("addMemberHere")}</p>
                 <input type="hidden" name="team_id" value={team.id} />
                 <input type="hidden" name="sort_order" value={(team.members.at(-1)?.sort_order ?? 0) + 1} />
                 <label className="field">
-                  {t("name")}
-                  <input name="name" autoComplete="off" required />
+                  {t("nameAr")}
+                  <input name="name_ar" autoComplete="off" required />
                 </label>
                 <label className="field">
-                  {org("role")}
-                  <input name="role" autoComplete="off" />
+                  {t("nameEn")}
+                  <input name="name_en" autoComplete="off" required />
+                </label>
+                <label className="field">
+                  {t("roleAr")}
+                  <input name="role_ar" autoComplete="off" />
+                </label>
+                <label className="field">
+                  {t("roleEn")}
+                  <input name="role_en" autoComplete="off" />
                 </label>
               </QuietForm>
             </section>
@@ -319,27 +327,36 @@ function MemberCard({
   onTaskAdded: () => void;
 }) {
   const t = useTranslations("admin");
-  const org = useTranslations("org");
+  const locale = useLocale();
+  const memberName = locale === "en" ? member.name_en : member.name_ar;
 
   return (
     <article className="panel p-4 sm:p-5">
-      <QuietForm action={saveOrgMember} stored className="grid gap-3 md:grid-cols-[1fr_1fr_auto_auto] md:items-end">
+      <QuietForm action={saveOrgMember} stored className="grid gap-3 md:grid-cols-2 md:items-end">
         <input type="hidden" name="id" value={member.id} />
         <input type="hidden" name="team_id" value={teamId} />
         <input type="hidden" name="sort_order" value={member.sort_order} />
         <label className="field">
-          {t("name")}
-          <input name="name" defaultValue={member.name} autoComplete="off" required />
+          {t("nameAr")}
+          <input name="name_ar" defaultValue={member.name_ar} autoComplete="off" required />
         </label>
         <label className="field">
-          {org("role")}
-          <input name="role" defaultValue={member.role} autoComplete="off" />
+          {t("nameEn")}
+          <input name="name_en" defaultValue={member.name_en} autoComplete="off" required />
+        </label>
+        <label className="field">
+          {t("roleAr")}
+          <input name="role_ar" defaultValue={member.role_ar} autoComplete="off" />
+        </label>
+        <label className="field">
+          {t("roleEn")}
+          <input name="role_en" defaultValue={member.role_en} autoComplete="off" />
         </label>
         <Remove
           id={member.id}
           action={deleteOrgMember}
           label={t("deleteMember")}
-          confirmText={t("confirmMember", { name: member.name })}
+          confirmText={t("confirmMember", { name: memberName })}
         />
       </QuietForm>
 
@@ -375,14 +392,16 @@ function MemberCard({
 function MemberNotice({ member }: { member: OrgMember }) {
   const t = useTranslations("admin");
   const org = useTranslations("org");
+  const locale = useLocale();
+  const memberName = locale === "en" ? member.name_en : member.name_ar;
   const router = useRouter();
   const [note, setNote] = useState(member.notice);
   const [pending, start] = useTransition();
   const [message, setMessage] = useState("");
 
   function apply(kind: OrgNotice | "") {
-    if (kind === "warning" && !confirm(t("confirmWarning", { name: member.name }))) return;
-    if (kind === "promotion" && !confirm(t("confirmPromotion", { name: member.name }))) return;
+    if (kind === "warning" && !confirm(t("confirmWarning", { name: memberName }))) return;
+    if (kind === "promotion" && !confirm(t("confirmPromotion", { name: memberName }))) return;
     start(async () => {
       const result = await setOrgNotice(member.id, kind, kind ? note : "");
       if (result.status === "ok") {

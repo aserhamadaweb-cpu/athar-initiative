@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { fallbackLeaderGroups, leadersSelect, shapeLeaders, type LeaderGroup } from "@/lib/leaders";
 import { orgSelect, shapeOrg, type OrgTeam } from "@/lib/org";
 
 export type UpdateRow = {
@@ -91,4 +92,29 @@ export async function getOrgBoard(): Promise<OrgTeam[]> {
   }
 
   return shapeOrg(data);
+}
+
+export async function getLeadersBoard(): Promise<{ groups: LeaderGroup[]; fallback: boolean }> {
+  "use cache";
+  cacheTag("leaders");
+  cacheLife("minutes");
+
+  const supabase = createSupabase();
+  if (!supabase) return { groups: fallbackLeaderGroups, fallback: true };
+
+  const { data, error } = await supabase
+    .from("leader_groups")
+    .select(leadersSelect)
+    .order("sort_order", { ascending: true });
+
+  if (error) {
+    console.error("leaders", error.message);
+    return { groups: fallbackLeaderGroups, fallback: true };
+  }
+
+  if (!data || data.length === 0) {
+    return { groups: fallbackLeaderGroups, fallback: true };
+  }
+
+  return { groups: shapeLeaders(data), fallback: false };
 }

@@ -70,10 +70,12 @@ export async function joinMembers(_prev: AdminResult, formData: FormData): Promi
   return { status: "ok" };
 }
 
-export async function leaveMembers() {
+export async function leaveMembers(formData?: FormData) {
   await clearMemberSession();
   const locale = await getLocale();
-  redirect(locale === "ar" ? "/ar/teams" : "/teams");
+  const raw = String(formData?.get("redirectTo") ?? "");
+  const path = raw === "/leaders" ? "/leaders" : "/teams";
+  redirect(locale === "ar" ? `/ar${path}` : path);
 }
 
 export async function completeOrgTask(id: string, done: boolean): Promise<AdminResult> {

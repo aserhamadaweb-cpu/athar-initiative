@@ -1443,3 +1443,43 @@ button.org-delete {
 
   .org-label { display: none; }
 }
+
+/* ── Leaders page ── */
+
+.leader-card {
+  position: relative;
+  min-height: 7rem;
+}
+
+.leader-role {
+  color: var(--gold-deep);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+html[lang="en"] .leader-role {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.leader-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.9rem;
+  border-radius: 999px;
+  padding: 0.15rem 0.8rem;
+  background: color-mix(in srgb, var(--gold) 28%, var(--card));
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.leader-member {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  border-radius: 1rem;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 60%, var(--card));
+  padding: 0.55rem 1rem;
+  font-weight: 700;
+}

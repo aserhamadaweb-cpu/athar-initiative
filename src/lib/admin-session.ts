@@ -1,10 +1,12 @@
-import { createHash, createHmac, timingSafeEqual } from "crypto";
+import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 
 const COOKIE = "athar_admin";
 const MEMBER_COOKIE = "athar_member";
+const LEADER_COOKIE = "athar_leader";
 const WEEK = 60 * 60 * 24 * 7;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function sessionSecret() {
   return process.env.ADMIN_SESSION_SECRET ?? "";
@@ -95,4 +97,55 @@ export async function writeMemberSession() {
 export async function clearMemberSession() {
   const jar = await cookies();
   jar.delete(MEMBER_COOKIE);
+}
+
+export async function readLeaderSession(): Promise<{ groupId: string } | null> {
+  await connection();
+  if (!sessionSecret()) return null;
+  const jar = await cookies();
+  const raw = jar.get(LEADER_COOKIE)?.value ?? "";
+  const [version, groupId, exp, mac] = raw.split(".");
+  if (version !== "l1" || !groupId || !UUID_RE.test(groupId) || !exp || !mac) return null;
+
+  const expected = sign(`${version}.${groupId}.${exp}`);
+  const left = Buffer.from(mac);
+  const right = Buffer.from(expected);
+  if (left.length !== right.length || !timingSafeEqual(left, right)) return null;
+
+  const expires = Number(exp);
+  if (!Number.isFinite(expires) || expires <= Date.now()) return null;
+  return { groupId };
+}
+
+export async function writeLeaderSession(groupId: string) {
+  if (!UUID_RE.test(groupId)) return;
+  const payload = `l1.${groupId}.${Date.now() + WEEK * 1000}`;
+  const jar = await cookies();
+  jar.set(LEADER_COOKIE, `${payload}.${sign(payload)}`, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: WEEK,
+  });
+}
+
+export async function clearLeaderSession() {
+  const jar = await cookies();
+  jar.delete(LEADER_COOKIE);
+}
+
+export function hashPasscode(passcode: string) {
+  const salt = randomBytes(16).toString("hex");
+  const hash = scryptSync(passcode, salt, 32).toString("hex");
+  return `${salt}:${hash}`;
+}
+
+export function verifyPasscode(passcode: string, stored: string) {
+  const [salt, expectedHex] = stored.split(":");
+  if (!salt || !expectedHex) return false;
+  const derived = scryptSync(passcode, salt, 32);
+  const expected = Buffer.from(expectedHex, "hex");
+  if (derived.length !== expected.length) return false;
+  return timingSafeEqual(derived, expected);
 }

@@ -207,6 +207,7 @@ function Row({
 
 export function AdminDesk({ data }: { data: AdminSnapshot }) {
   const t = useTranslations("admin");
+  const l = useTranslations("leaders");
   const nav = useTranslations("nav");
   const locale = useLocale();
   const [filter, setFilter] = useState<Filter>("all");
@@ -278,16 +279,24 @@ export function AdminDesk({ data }: { data: AdminSnapshot }) {
           <Link className="nav-link" href="/volunteer">{nav("volunteer")}</Link>
           <Link className="nav-link" href="/updates">{nav("updates")}</Link>
           <Link className="nav-link" href="/teams">{nav("teams")}</Link>
+          <Link className="nav-link" href="/leaders">{nav("leaders")}</Link>
           <Link className="nav-link" href="/game">{nav("game")}</Link>
         </div>
       </header>
 
       <div className="shell">
-        <Link href="/admin/teams" className="panel mb-4 block p-5">
-          <p className="kicker">{t("orgTeams")}</p>
-          <p className="mt-2 text-2xl font-extrabold">{t("teamsDesk")}</p>
-          <p className="mt-2 text-muted">{t("teamsDeskLead")}</p>
-        </Link>
+        <div className="mb-4 grid gap-4 md:grid-cols-2">
+          <Link href="/admin/teams" className="panel block p-5 no-underline lift">
+            <p className="kicker">{t("orgTeams")}</p>
+            <p className="mt-2 text-2xl font-extrabold">{t("teamsDesk")}</p>
+            <p className="mt-2 text-muted">{t("teamsDeskLead")}</p>
+          </Link>
+          <Link href="/admin/leaders" className="panel block p-5 no-underline lift">
+            <p className="kicker">{l("kicker")}</p>
+            <p className="mt-2 text-2xl font-extrabold">{l("adminCardTitle")}</p>
+            <p className="mt-2 text-muted">{l("adminCardLead")}</p>
+          </Link>
+        </div>
 
         <div className="admin-tools">
           <div className="admin-filters" role="tablist" aria-label={t("all")}>

@@ -21,6 +21,7 @@ export async function SiteFooter() {
         <nav className="grid content-start gap-2">
           <Link className="nav-link" href="/volunteer">{nav("volunteer")}</Link>
           <Link className="nav-link" href="/teams">{nav("teams")}</Link>
+          <Link className="nav-link" href="/leaders">{nav("leaders")}</Link>
           <Link className="nav-link" href="/updates">{nav("updates")}</Link>
           <Link className="nav-link" href="/game">{nav("game")}</Link>
           <Link className="nav-link" href="/admin">{t("admin")}</Link>

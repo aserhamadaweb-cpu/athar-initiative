@@ -13,6 +13,10 @@ export type OrgMember = {
   id: string;
   name: string;
   role: string;
+  name_ar: string;
+  name_en: string;
+  role_ar: string;
+  role_en: string;
   sort_order: number;
   notice_kind: OrgNotice | null;
   notice: string;
@@ -39,6 +43,10 @@ type RawMember = {
   id: string;
   name: string;
   role: string;
+  name_ar: string | null;
+  name_en: string | null;
+  role_ar: string | null;
+  role_en: string | null;
   sort_order: number;
   notice_kind: string | null;
   notice: string | null;
@@ -89,6 +97,10 @@ export function shapeOrg(rows: RawTeam[] | null): OrgTeam[] {
       id: member.id,
       name: member.name,
       role: member.role,
+      name_ar: member.name_ar?.trim() || member.name,
+      name_en: member.name_en?.trim() || member.name,
+      role_ar: member.role_ar?.trim() || member.role,
+      role_en: member.role_en?.trim() || member.role,
       sort_order: member.sort_order,
       notice_kind: noticeOf(member.notice_kind),
       notice: member.notice?.trim() ?? "",
@@ -106,7 +118,7 @@ export function shapeOrg(rows: RawTeam[] | null): OrgTeam[] {
 export const orgSelect = `
   id, name_ar, name_en, sort_order,
   org_members (
-    id, name, role, sort_order, notice_kind, notice,
+    id, name, role, name_ar, name_en, role_ar, role_en, sort_order, notice_kind, notice,
     org_tasks ( id, title, status, deadline, sort_order )
   )
 `;

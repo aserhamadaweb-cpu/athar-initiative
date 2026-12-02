@@ -17,12 +17,20 @@ create table public.org_members (
   team_id uuid not null references public.org_teams(id) on delete cascade,
   name text not null,
   role text not null default '',
+  name_ar text not null,
+  name_en text not null,
+  role_ar text not null default '',
+  role_en text not null default '',
   notice_kind text,
   notice text not null default '',
   sort_order integer not null default 0,
   created_at timestamptz not null default now(),
   constraint org_members_name_len check (char_length(name) between 2 and 80),
   constraint org_members_role_len check (char_length(role) <= 120),
+  constraint org_members_name_ar_len check (char_length(name_ar) between 2 and 80),
+  constraint org_members_name_en_len check (char_length(name_en) between 2 and 80),
+  constraint org_members_role_ar_len check (char_length(role_ar) <= 120),
+  constraint org_members_role_en_len check (char_length(role_en) <= 120),
   constraint org_members_notice_kind_chk check (notice_kind is null or notice_kind in ('warning', 'promotion')),
   constraint org_members_notice_len check (char_length(notice) <= 160),
   constraint org_members_sort_chk check (sort_order between 0 and 999)
@@ -110,4 +118,5 @@ insert into public.org_teams (name_ar, name_en, sort_order) values
 ('البرمجة', 'Programmers', 4),
 ('البحث', 'Researchers', 5),
 ('التشغيل', 'Operators', 6),
-('العلاقات العامة', 'PR', 7);
+('العلاقات العامة', 'PR', 7),
+('إدارة التطوع والمنظمين', 'Volunteering & Organizers Management', 8);

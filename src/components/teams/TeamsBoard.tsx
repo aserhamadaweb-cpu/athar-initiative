@@ -35,7 +35,7 @@ export function TeamsBoard({ teams }: { teams: OrgTeam[] }) {
         if (!needle) return team;
         const members = team.members
           .map((member) => {
-            const person = `${member.name} ${member.role} ${member.notice}`.toLowerCase();
+            const person = `${member.name} ${member.name_ar} ${member.name_en} ${member.role} ${member.role_ar} ${member.role_en} ${member.notice}`.toLowerCase();
             if (person.includes(needle)) return member;
             const tasks = member.tasks.filter((task) => task.title.toLowerCase().includes(needle));
             return tasks.length > 0 ? { ...member, tasks } : null;
@@ -111,12 +111,12 @@ export function TeamsBoard({ teams }: { teams: OrgTeam[] }) {
                     <div className={lateTask ? "org-line org-line-late" : "org-line"} key={task?.id ?? member.id}>
                       <div className={index === 0 ? undefined : "hidden md:block"}>
                         <span className="org-label">{t("member")}</span>
-                        <p className="font-extrabold">{index === 0 ? member.name : ""}</p>
+                        <p className="font-extrabold">{index === 0 ? (locale === "en" ? member.name_en : member.name_ar) : ""}</p>
                         {index === 0 && member.notice_kind ? <MemberMark kind={member.notice_kind} note={member.notice} /> : null}
                       </div>
                       <div className={index === 0 ? undefined : "hidden md:block"}>
                         <span className="org-label">{t("role")}</span>
-                        <p>{index === 0 ? member.role || t("none") : ""}</p>
+                        <p>{index === 0 ? (locale === "en" ? member.role_en : member.role_ar) || t("none") : ""}</p>
                       </div>
                       <div className="flex items-start gap-3">
                         {task ? <TaskCheck id={task.id} done={task.status === "completed"} /> : null}

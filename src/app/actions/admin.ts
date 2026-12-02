@@ -274,12 +274,23 @@ export async function saveOrgMember(_prev: AdminResult, formData: FormData): Pro
   if (!supabase) return bad("auth");
 
   const teamId = uuid(formData.get("team_id"));
-  const name = text(formData.get("name"), 2, 80);
-  const role = text(formData.get("role"), 0, 120);
+  const nameAr = text(formData.get("name_ar"), 2, 80);
+  const nameEn = text(formData.get("name_en"), 2, 80);
+  const roleAr = text(formData.get("role_ar"), 0, 120);
+  const roleEn = text(formData.get("role_en"), 0, 120);
   const order = sortOrder(formData.get("sort_order"));
-  if (!teamId || !name || role === null || order === null) return bad("validation");
+  if (!teamId || !nameAr || !nameEn || roleAr === null || roleEn === null || order === null) return bad("validation");
 
-  const row = { team_id: teamId, name, role, sort_order: order };
+  const row = {
+    team_id: teamId,
+    name: nameEn,
+    role: roleEn,
+    name_ar: nameAr,
+    name_en: nameEn,
+    role_ar: roleAr,
+    role_en: roleEn,
+    sort_order: order,
+  };
   const id = String(formData.get("id") ?? "");
   const result = id
     ? await supabase.from("org_members").update(row).eq("id", uuid(id) ?? "").select("id")
